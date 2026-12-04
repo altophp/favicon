@@ -77,4 +77,23 @@ class FaviconOptionsBuilderTest extends TestCase
 
         (new FaviconOptionsBuilder('in', 'out'))->backgroundColor('#123');
     }
+
+    public function testMaskableInputFile(): void
+    {
+        $this->assertNull((new FaviconOptionsBuilder('in', 'out'))->build()->maskableInputFile);
+
+        $options = (new FaviconOptionsBuilder('in', 'out'))
+            ->generateManifest(true)
+            ->maskableInputFile('maskable.svg')
+            ->build();
+        $this->assertSame('maskable.svg', $options->maskableInputFile);
+    }
+
+    public function testMaskableInputFileRequiresTheManifest(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('A maskable input file requires the manifest');
+
+        (new FaviconOptionsBuilder('in', 'out'))->maskableInputFile('maskable.svg')->build();
+    }
 }

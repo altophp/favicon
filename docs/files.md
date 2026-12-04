@@ -26,8 +26,13 @@ Enable `--manifest` or `generateManifest(true)` to add:
 - `icon-512.png`.
 - `icon-maskable.png`.
 
-The maskable icon currently uses the generated 512 by 512 image. The manifest
-references each file through the configured public path.
+Launchers crop the maskable icon to their own shape, and only the centered
+circle whose diameter is 80% of the icon is always visible. The input is
+scaled to that size and centered on the background color, which fills every
+edge. Pass `--maskable` or `maskableInputFile()` to render a dedicated SVG or
+PNG as is instead; its artwork must fit in the same circle.
+
+The manifest references each file through the configured public path.
 
 ## Search output
 

@@ -22,6 +22,10 @@ $options = (new FaviconOptionsBuilder(
 $report = (new FaviconGenerator())->generate($options);
 ```
 
+The maskable icon is the input scaled to the safe zone on the background
+color. Call `maskableInputFile('assets/logo-maskable.svg')` to render a
+dedicated file instead; it requires `generateManifest(true)`.
+
 The returned `GenerationReport` exposes:
 
 | Property | Contents |
