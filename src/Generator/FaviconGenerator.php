@@ -41,6 +41,7 @@ final class FaviconGenerator
         private HtmlGenerator $htmlGenerator = new HtmlGenerator(),
         private Filesystem $filesystem = new Filesystem(),
         private LoggerInterface $logger = new NullLogger(),
+        private MaskableIconGenerator $maskableIconGenerator = new MaskableIconGenerator(),
     ) {
         if ([] === $this->rasterizers) {
             $this->rasterizers = [
@@ -57,6 +58,10 @@ final class FaviconGenerator
     {
         if (!is_file($options->inputFile)) {
             throw new MissingInputFileException($options->inputFile);
+        }
+
+        if (null !== $options->maskableInputFile && !is_file($options->maskableInputFile)) {
+            throw new MissingInputFileException($options->maskableInputFile);
         }
 
         $this->filesystem->mkdir($options->outputDir);
@@ -150,7 +155,7 @@ final class FaviconGenerator
 
             $target = $options->outputDir.'/icon-maskable.png';
             if ($options->force || !is_file($target)) {
-                $this->filesystem->copy($options->outputDir.'/icon-512.png', $target, true);
+                $this->generateMaskableIcon($options, $target);
                 $files['icon-maskable.png'] = 'created';
             } else {
                 $files['icon-maskable.png'] = 'skipped';
@@ -185,6 +190,29 @@ final class FaviconGenerator
             htmlSnippet: $html,
             manifestFile: $manifestFile,
         );
+    }
+
+    /**
+     * A dedicated maskable input is rendered as is. Otherwise the input is
+     * scaled to the safe zone and centered on the background color, so a
+     * launcher mask never crops the artwork.
+     */
+    private function generateMaskableIcon(FaviconOptions $options, string $target): void
+    {
+        if (null !== $options->maskableInputFile) {
+            $this->rasterize($options->maskableInputFile, 512, $target);
+
+            return;
+        }
+
+        $artwork = $options->outputDir.'/.tmp-maskable.png';
+
+        try {
+            $this->rasterize($options->inputFile, MaskableIconGenerator::artworkSize(512), $artwork);
+            $this->maskableIconGenerator->generate($artwork, 512, $options->backgroundColor, $target);
+        } finally {
+            $this->filesystem->remove($artwork);
+        }
     }
 
     private function rasterize(string $inputFile, int $size, string $targetPngFile): void

@@ -47,6 +47,9 @@ final readonly class FaviconOptions
 
         /** @var bool Whether to overwrite existing files */
         public bool $force = false,
+
+        /** @var string|null Path to an SVG or PNG used as is for the maskable icon; null scales the input file to the safe zone */
+        public ?string $maskableInputFile = null,
     ) {
     }
 

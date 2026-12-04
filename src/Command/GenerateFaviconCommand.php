@@ -47,6 +47,7 @@ final class GenerateFaviconCommand extends Command
             ->addOption('background-color', null, InputOption::VALUE_REQUIRED, 'Background color for manifest.', '#ffffff')
             ->addOption('manifest', null, InputOption::VALUE_NONE, 'Generate manifest.webmanifest and Android icons.')
             ->addOption('search-png', null, InputOption::VALUE_NONE, 'Generate the 48x48 PNG favicon.')
+            ->addOption('maskable', null, InputOption::VALUE_REQUIRED, 'SVG or PNG used as is for the maskable icon (requires --manifest).')
             ->addOption('force', 'f', InputOption::VALUE_NONE, 'Overwrite existing files.')
             ->setHelp(<<<'EOF'
 The <info>%command.name%</info> command generates a modern, minimalist favicon set from a single source file (SVG or PNG).
@@ -65,6 +66,9 @@ By default, it generates a minimal set of files suitable for most websites:
   - icon-512.png
   - icon-maskable.png
 
+  The maskable icon is the input scaled to 80% and centered on the background color,
+  so launcher masks never crop it. Use <info>--maskable</info> to provide a dedicated file instead.
+
   Use <info>--search-png</info> to generate a 48x48 PNG specifically for Google Search results:
   - favicon-48x48.png
 
@@ -73,6 +77,7 @@ By default, it generates a minimal set of files suitable for most websites:
   <info>vendor/bin/favicon assets/logo.svg</info>
   <info>vendor/bin/favicon assets/logo.svg --manifest --search-png</info>
   <info>vendor/bin/favicon assets/logo.svg --output public/favicons --public-path /favicons</info>
+  <info>vendor/bin/favicon assets/logo.svg --manifest --maskable assets/logo-maskable.svg</info>
 EOF
             )
         ;
@@ -98,6 +103,8 @@ EOF
         $themeColor = $input->getOption('theme-color');
         /** @var string $backgroundColor */
         $backgroundColor = $input->getOption('background-color');
+        /** @var string|null $maskableInputFile */
+        $maskableInputFile = $input->getOption('maskable');
 
         $options = $builder
             ->publicPath($publicPath)
@@ -107,6 +114,7 @@ EOF
             ->generateManifest((bool) $input->getOption('manifest'))
             ->generateSearchPng48((bool) $input->getOption('search-png'))
             ->force((bool) $input->getOption('force'))
+            ->maskableInputFile($maskableInputFile)
             ->build();
 
         $generator = new FaviconGenerator(logger: new ConsoleLogger($output));

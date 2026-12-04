@@ -49,4 +49,36 @@ class GenerateFaviconCommandTest extends FaviconTestCase
 
         $this->assertFileExists($outputDir.'/favicon.ico');
     }
+
+    public function testMaskableOption(): void
+    {
+        $outputDir = $this->getOutputDir().'/command_maskable_test';
+        $this->cleanupDir($outputDir);
+        mkdir($outputDir, 0777, true);
+
+        $inputFile = $outputDir.'/logo.png';
+        $maskableFile = $outputDir.'/maskable.png';
+        imagepng(imagecreatetruecolor(512, 512), $inputFile);
+        $maskable = imagecreatetruecolor(512, 512);
+        imagefilledrectangle($maskable, 0, 0, 511, 511, (int) imagecolorallocate($maskable, 0, 0, 255));
+        imagepng($maskable, $maskableFile);
+
+        $application = new Application();
+        $application->addCommand(new GenerateFaviconCommand());
+        $commandTester = new CommandTester($application->find(GenerateFaviconCommand::NAME));
+
+        $commandTester->execute([
+            'input' => $inputFile,
+            '--output' => $outputDir.'/out',
+            '--manifest' => true,
+            '--maskable' => $maskableFile,
+        ]);
+
+        $commandTester->assertCommandIsSuccessful();
+        $icon = imagecreatefrompng($outputDir.'/out/icon-maskable.png');
+        $this->assertNotFalse($icon);
+        $this->assertSame(512, imagesx($icon));
+        $color = imagecolorsforindex($icon, (int) imagecolorat($icon, 0, 0));
+        $this->assertSame([0, 0, 255], [$color['red'], $color['green'], $color['blue']]);
+    }
 }

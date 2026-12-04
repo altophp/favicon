@@ -29,6 +29,7 @@ final class FaviconOptionsBuilder
     private bool $generateManifest = false;
     private bool $generateSearchPng48 = false;
     private bool $force = false;
+    private ?string $maskableInputFile = null;
 
     /**
      * @param string $inputFile Path to the input file (SVG or PNG)
@@ -120,10 +121,27 @@ final class FaviconOptionsBuilder
     }
 
     /**
+     * Use a dedicated SVG or PNG for the maskable icon, rendered as is at
+     * 512 by 512. Its artwork must fit in the centered circle whose diameter
+     * is 80% of the icon. Requires the manifest.
+     * Default: null, the input file scaled to that circle on the background color.
+     */
+    public function maskableInputFile(?string $maskableInputFile): self
+    {
+        $this->maskableInputFile = $maskableInputFile;
+
+        return $this;
+    }
+
+    /**
      * Build the FaviconOptions object.
      */
     public function build(): FaviconOptions
     {
+        if (null !== $this->maskableInputFile && !$this->generateManifest) {
+            throw new \InvalidArgumentException('A maskable input file requires the manifest. Enable it with generateManifest(true).');
+        }
+
         return new FaviconOptions(
             inputFile: $this->inputFile,
             outputDir: $this->outputDir,
@@ -134,6 +152,7 @@ final class FaviconOptionsBuilder
             generateManifest: $this->generateManifest,
             generateSearchPng48: $this->generateSearchPng48,
             force: $this->force,
+            maskableInputFile: $this->maskableInputFile,
         );
     }
 
