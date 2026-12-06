@@ -16,6 +16,7 @@ vendor/bin/favicon <input> [options]
 | `--background-color` | `#ffffff` | Manifest background color |
 | `--manifest` | Disabled | Generate the Web App Manifest and Android icons |
 | `--search-png` | Disabled | Generate the 48 by 48 Google Search PNG |
+| `--maskable` | None | SVG or PNG rendered as is for the maskable icon, requires `--manifest` |
 | `--force`, `-f` | Disabled | Overwrite existing generated files |
 
 ## Minimal set
