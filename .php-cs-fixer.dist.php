@@ -3,7 +3,7 @@
 $licence = <<<'EOF'
 This file is part of the ALTO library.
 
-© 2025–present Simon André
+© 2025-present Simon André
 
 For full copyright and license information, please see
 the LICENSE file distributed with this source code.
