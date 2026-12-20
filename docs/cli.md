@@ -48,8 +48,10 @@ of each file, and the generated HTML snippet.
 
 ## Rerun and diagnose
 
-Existing outputs are skipped unless `--force` is supplied. This allows a safe
-rerun but does not detect that your source changed. To refresh an existing set:
+Existing outputs are skipped unless `--force` is supplied. The output marks a
+kept file with `-` and `(skipped, use --force to overwrite)`, and a created file
+with a check mark. This allows a safe rerun but does not detect that your source changed.
+To refresh an existing set:
 
 ```bash
 vendor/bin/favicon assets/logo.svg --output public/favicons --public-path /favicons --manifest --app-name "My App" --force
