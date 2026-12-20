@@ -50,6 +50,35 @@ class GenerateFaviconCommandTest extends FaviconTestCase
         $this->assertFileExists($outputDir.'/favicon.ico');
     }
 
+    public function testSecondRunMarksKeptFilesAsSkipped(): void
+    {
+        $this->requireSvgRasterizer();
+
+        $outputDir = $this->getOutputDir().'/command_rerun_test';
+        $this->cleanupDir($outputDir);
+
+        $application = new Application();
+        $application->addCommand(new GenerateFaviconCommand());
+        $commandTester = new CommandTester($application->find(GenerateFaviconCommand::NAME));
+        $arguments = [
+            'input' => $this->getFixturesDir().'/logo.svg',
+            '--output' => $outputDir,
+        ];
+
+        $commandTester->execute($arguments, ['decorated' => false]);
+        $commandTester->assertCommandIsSuccessful();
+        $firstRun = $commandTester->getDisplay();
+        $this->assertStringContainsString(' ✔ favicon.ico', $firstRun);
+        $this->assertStringNotContainsString('(skipped', $firstRun);
+
+        $commandTester->execute($arguments, ['decorated' => false]);
+        $commandTester->assertCommandIsSuccessful();
+        $secondRun = $commandTester->getDisplay();
+        $this->assertStringNotContainsString('✔', $secondRun);
+        $this->assertStringContainsString(' - favicon.ico (skipped, use --force to overwrite)', $secondRun);
+        $this->assertStringContainsString(' - icon.svg (skipped, use --force to overwrite)', $secondRun);
+    }
+
     public function testMaskableOption(): void
     {
         $outputDir = $this->getOutputDir().'/command_maskable_test';

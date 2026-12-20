@@ -126,7 +126,7 @@ EOF
             if ('created' === $status) {
                 $output->writeln(sprintf(' <info>✔</info> %s', $file));
             } else {
-                $output->writeln(sprintf(' <comment>✔</comment> %s', $file));
+                $output->writeln(sprintf(' <comment>-</comment> %s <comment>(skipped, use --force to overwrite)</comment>', $file));
             }
         }
 
