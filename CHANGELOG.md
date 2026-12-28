@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Report the installed package version in `favicon --version`.
+
 - Rework documentation.
 - Validate Inkscape availability.
 - Fit the maskable icon in the safe zone on the background color instead of copying `icon-512.png`.

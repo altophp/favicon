@@ -13,6 +13,7 @@ declare(strict_types=1);
  */
 
 use Alto\Favicon\Command\GenerateFaviconCommand;
+use Composer\InstalledVersions;
 use Symfony\Component\Console\Application;
 
 $autoloadFiles = [
@@ -33,7 +34,7 @@ if (null === $autoloader) {
     exit(1);
 }
 
-$application = new Application('Alto Favicon', '1.0.0');
+$application = new Application('Alto Favicon', InstalledVersions::getPrettyVersion('alto/favicon') ?? 'UNKNOWN');
 $application->addCommand(new GenerateFaviconCommand());
 $application->setDefaultCommand(GenerateFaviconCommand::NAME, true);
 

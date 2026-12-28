@@ -1,7 +1,8 @@
 # CLI
 
 The `vendor/bin/favicon` executable generates a favicon set from one required
-SVG or PNG input path.
+SVG or PNG input path. Run `vendor/bin/favicon --version` to see the version
+of `alto/favicon` installed by Composer.
 
 ```text
 vendor/bin/favicon <input> [options]
