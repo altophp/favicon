@@ -15,13 +15,23 @@ namespace Alto\Favicon\Tests\Functional;
 
 use Alto\Favicon\Command\GenerateFaviconCommand;
 use Alto\Favicon\Tests\FaviconTestCase;
+use Composer\InstalledVersions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Process\Process;
 
 #[CoversClass(GenerateFaviconCommand::class)]
 class FaviconCommandTest extends FaviconTestCase
 {
+    public function testVersionMatchesTheInstalledPackage(): void
+    {
+        $process = new Process([PHP_BINARY, __DIR__.'/../../bin/favicon', '--version', '--no-ansi']);
+        $process->mustRun();
+
+        self::assertSame('Alto Favicon '.InstalledVersions::getPrettyVersion('alto/favicon'), trim($process->getOutput()));
+    }
+
     public function testGenerateFromSvg(): void
     {
         $this->requireSvgRasterizer();
