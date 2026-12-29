@@ -1,28 +1,33 @@
 # Errors
 
-Generation fails early for missing input, unsupported image formats, invalid
-colors, or an unavailable rasterization pipeline.
-
-| Error | Cause |
-| --- | --- |
-| `MissingInputFileException` | The configured source path is not a file |
-| `RasterizerUnavailableException` | No compatible adapter completed rasterization |
-| `FaviconException` | Base runtime failure for package generation errors |
-| `InvalidArgumentException` | A color is not a six-digit hexadecimal value |
+Generation stops at the first problem, with an exception that names it:
 
 ```php
 use Alto\Favicon\Exception\FaviconException;
+use Alto\Favicon\Generator\FaviconGenerator;
+use Alto\Favicon\Options\FaviconOptionsBuilder;
+
+$options = (new FaviconOptionsBuilder('brand/logo.svg', 'public'))->build();
 
 try {
-    $report = $generator->generate($options);
-} catch (FaviconException $error) {
-    // Report the failed generation.
+    (new FaviconGenerator())->generate($options);
+} catch (FaviconException $exception) {
+    echo $exception::class, ': ', $exception->getMessage(), "\n";
 }
 ```
 
-The rasterizer pipeline logs adapter failures through the optional PSR logger
-before trying the next adapter. Inject a logger when diagnostics need to expose
-which executable or extension failed.
+```text
+Alto\Favicon\Exception\MissingInputFileException: Input file not found: brand/logo.svg
+```
 
-Existing output files are not errors. They are skipped unless force mode is
-enabled and appear as `skipped` in the generation report.
+| Exception | Thrown when |
+| --- | --- |
+| `MissingInputFileException` | The logo or maskable icon path does not point to a file |
+| `RasterizerUnavailableException` | No rasterizer reads the logo, or the maskable icon has neither GD nor Imagick |
+| `InvalidArgumentException` | A color is not six hexadecimal digits, or a maskable file comes without the manifest |
+
+The first two extend `FaviconException`, in `Alto\Favicon\Exception`.
+`InvalidArgumentException` comes from the builder, before generation.
+
+The generator reports existing files as `skipped`. See
+[Existing files](configuration.md#existing-files) for overwrite options.
