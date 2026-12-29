@@ -1,64 +1,67 @@
-# CLI
+# Generate favicons from the command line
 
-The `vendor/bin/favicon` executable generates a favicon set from one required
-SVG or PNG input path. Run `vendor/bin/favicon --version` to see the version
-of `alto/favicon` installed by Composer.
+`vendor/bin/favicon` generates a favicon set from one SVG or PNG file. It
+prints each file it wrote and the HTML tags to add to your pages.
+
+```bash
+vendor/bin/favicon logo.svg --output public/favicons --public-path /favicons --manifest --app-name "My App"
+```
 
 ```text
-vendor/bin/favicon <input> [options]
+Output: public/favicons
+ ✔ icon.svg
+ ✔ favicon.ico
+ ✔ apple-touch-icon.png
+ ✔ icon-192.png
+ ✔ icon-512.png
+ ✔ icon-maskable.png
+ ✔ manifest.webmanifest
+ ✔ favicon.html
+
+HTML snippet (also written to favicon.html):
+
+    <link rel="manifest" href="/favicons/manifest.webmanifest">
+    <link rel="icon" href="/favicons/favicon.ico" sizes="32x32">
+    <link rel="icon" href="/favicons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/favicons/apple-touch-icon.png">
+    <meta name="theme-color" content="#0b0b0b">
 ```
 
-| Option | Default | Purpose |
-| --- | --- | --- |
-| `--output`, `-o` | `public` | Filesystem output directory |
-| `--public-path` | `/` | URL prefix used in HTML and the manifest |
-| `--app-name` | `App` | Application name used in the manifest |
-| `--theme-color` | `#0b0b0b` | Browser UI and manifest theme color |
-| `--background-color` | `#ffffff` | Manifest background color |
-| `--manifest` | Disabled | Generate the Web App Manifest and Android icons |
-| `--search-png` | Disabled | Generate the 48 by 48 Google Search PNG |
-| `--maskable` | None | SVG or PNG rendered as is for the maskable icon, requires `--manifest` |
-| `--force`, `-f` | Disabled | Overwrite existing generated files |
+## Options
 
-## Minimal set
+- `--output`, `-o` (`public`): the folder the files go to.
+- `--public-path` (`/`): the URL prefix the tags and the manifest use.
+- `--app-name` (`App`): the name in the manifest.
+- `--theme-color` (`#0b0b0b`): the color of the browser interface, in the
+  tags and the manifest.
+- `--background-color` (`#ffffff`): the background of the manifest, and of
+  the maskable icon.
+- `--manifest`: adds the Web App Manifest and its icons.
+- `--search-png`: adds the 48 x 48 icon for search results.
+- `--maskable`: an SVG or PNG used as is for the maskable icon; needs
+  `--manifest`.
+- `--force`, `-f`: replaces existing files.
+- `--version`, `-V`: prints the installed version of `alto/favicon` from Composer.
 
-```bash
-vendor/bin/favicon assets/logo.svg
+Colors take six hexadecimal digits, such as `#00b7ff`. [Set options](configuration.md)
+explains each option, and [Generated files](files.md) each file.
+
+## Existing files
+
+The command skips existing files without comparing their contents. For
+example, running the same command twice prints this line on the second run.
+
+```text
+ - icon.svg (skipped, use --force to overwrite)
 ```
 
-## Complete optional set
+Pass `--force` when you change the logo or options and want to replace the
+existing files.
 
-```bash
-vendor/bin/favicon assets/logo.svg --manifest --search-png
-```
+## Failures
 
-## Custom paths and colors
-
-```bash
-vendor/bin/favicon assets/logo.svg \
-    --output public/assets/favicons \
-    --public-path /assets/favicons \
-    --app-name "My App" \
-    --theme-color "#00b7ff" \
-    --background-color "#050608"
-```
-
-Colors must use six hexadecimal digits. Invalid colors fail before generation.
-The command exits successfully after printing the output directory, the status
-of each file, and the generated HTML snippet.
-
-## Rerun and diagnose
-
-Existing outputs are skipped unless `--force` is supplied. The output marks a
-kept file with `-` and `(skipped, use --force to overwrite)`, and a created file
-with a check mark. This allows a safe rerun but does not detect that your source changed.
-To refresh an existing set:
-
-```bash
-vendor/bin/favicon assets/logo.svg --output public/favicons --public-path /favicons --manifest --app-name "My App" --force
-```
-
-Check input existence, a supported SVG/PNG extension, and six-digit color
-values first. If rasterization fails, check [available adapters](rasterizers.md).
-If writing fails, confirm the PHP process can create and write the output
-directory. Filesystem paths and public URL prefixes are independent options.
+On a problem, the command prints the reason and the usage line, and exits
+with status 1:
+`--theme-color red` prints `Color "red" is invalid. It must be a valid
+6-character hex code (e.g. #0b0b0b).` A missing file, and a format no
+rasterizer reads, stop it the same way; see [Errors](errors.md).

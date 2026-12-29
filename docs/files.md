@@ -1,43 +1,96 @@
-# Files
+# Files in a favicon set
 
-The generated set depends on the source format and optional features.
+This example generates the full set from an SVG logo and lists the dimensions
+of each bitmap. The SVG keeps the dimensions of your original logo.
 
-## Default SVG output
+```php
+use Alto\Favicon\Generator\FaviconGenerator;
+use Alto\Favicon\Options\FaviconOptionsBuilder;
 
-| File | Purpose |
-| --- | --- |
-| `icon.svg` | Original vector icon for modern browsers |
-| `favicon.ico` | 32 by 32 legacy browser icon |
-| `apple-touch-icon.png` | 180 by 180 Apple touch icon |
-| `favicon.html` | Ready-to-use document head tags |
+$options = (new FaviconOptionsBuilder('logo.svg', 'favicons'))
+    ->generateManifest(true)
+    ->generateSearchPng48(true)
+    ->build();
 
-## Default PNG output
+(new FaviconGenerator())->generate($options);
 
-PNG input replaces `icon.svg` with `favicon-16x16.png` and
-`favicon-32x32.png`. The ICO, Apple touch icon, and HTML snippet are still
-generated.
+foreach (glob('favicons/*') as $file) {
+    $extension = pathinfo($file, PATHINFO_EXTENSION);
+    $size = in_array($extension, ['png', 'ico'], true) ? getimagesize($file) : false;
+    echo basename($file), $size ? " {$size[0]}x{$size[1]}" : '', "\n";
+}
+```
 
-## Manifest output
+```text
+apple-touch-icon.png 180x180
+favicon-48x48.png 48x48
+favicon.html
+favicon.ico 32x32
+icon-192.png 192x192
+icon-512.png 512x512
+icon-maskable.png 512x512
+icon.svg
+manifest.webmanifest
+```
 
-Enable `--manifest` or `generateManifest(true)` to add:
+## Default files
 
-- `manifest.webmanifest`.
-- `icon-192.png`.
-- `icon-512.png`.
-- `icon-maskable.png`.
+| File | Size | Used by |
+| --- | --- | --- |
+| `icon.svg` | Vector | Browsers that read SVG icons |
+| `favicon.ico` | 32 x 32 | Every browser, and tools that ask for `/favicon.ico` |
+| `apple-touch-icon.png` | 180 x 180 | The iOS home screen |
+| `favicon.html` | | The tags to copy into your pages |
 
-Launchers crop the maskable icon to their own shape, and only the centered
-circle whose diameter is 80% of the icon is always visible. The input is
-scaled to that size and centered on the background color, which fills every
-edge. Pass `--maskable` or `maskableInputFile()` to render a dedicated SVG or
-PNG as is instead; its artwork must fit in the same circle.
+`icon.svg` is a copy of the logo.
 
-The manifest references each file through the configured public path.
+## PNG logos
 
-## Search output
+A PNG logo has no vector icon to publish. The generator writes two small
+PNG icons in place of `icon.svg`:
 
-Enable `--search-png` or `generateSearchPng48(true)` to add
-`favicon-48x48.png` for Google Search results.
+```php
+use Alto\Favicon\Generator\FaviconGenerator;
+use Alto\Favicon\Options\FaviconOptionsBuilder;
 
-Every generated file appears in `GenerationReport::files` with a `created` or
-`skipped` status.
+$report = (new FaviconGenerator())->generate((new FaviconOptionsBuilder('logo.png', 'favicons'))->build());
+
+echo implode("\n", array_keys($report->files));
+```
+
+```text
+favicon.ico
+favicon-32x32.png
+favicon-16x16.png
+apple-touch-icon.png
+favicon.html
+```
+
+Draw the PNG logo at 180 x 180 or larger: the Apple touch icon is scaled
+from it.
+
+## Manifest files
+
+`generateManifest(true)`, or `--manifest`, adds:
+
+| File | Size | Used by |
+| --- | --- | --- |
+| `manifest.webmanifest` | | Installed web apps |
+| `icon-192.png` | 192 x 192 | Android home screen |
+| `icon-512.png` | 512 x 512 | Android splash screen |
+| `icon-maskable.png` | 512 x 512 | Launchers that crop icons |
+
+Launchers crop icons to different shapes. Keep essential artwork inside
+the centered circle whose diameter is 80% of the icon width. By default,
+the generator scales the logo to 80% of the width and centers it on the
+background color. To provide your own layout, pass a file with
+`maskableInputFile()` or `--maskable`. The generator renders that file at
+512 × 512 without adding padding.
+
+The manifest names the app, sets both colors, starts at `/`, and lists the
+three icons through the public path.
+
+## Search icon
+
+`generateSearchPng48(true)`, or `--search-png`, adds `favicon-48x48.png`,
+the size search engines ask for, and its tag.

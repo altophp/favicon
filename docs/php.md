@@ -1,49 +1,70 @@
-# PHP
+# Generate favicons from PHP
 
-Use `FaviconOptionsBuilder` and `FaviconGenerator` when favicon generation is
-part of an application, build command, or content pipeline.
+Generate favicons from your own code, in a build step or a deployment
+script: build the options with `FaviconOptionsBuilder`, then pass them to
+`FaviconGenerator`.
 
 ```php
 use Alto\Favicon\Generator\FaviconGenerator;
 use Alto\Favicon\Options\FaviconOptionsBuilder;
 
-$options = (new FaviconOptionsBuilder(
-    inputFile: 'assets/logo.svg',
-    outputDir: 'public/favicons',
-))
+$options = (new FaviconOptionsBuilder(inputFile: 'logo.svg', outputDir: 'public/favicons'))
     ->publicPath('/favicons')
-    ->appName('My App')
-    ->themeColor('#00b7ff')
-    ->backgroundColor('#050608')
-    ->generateManifest(true)
     ->generateSearchPng48(true)
     ->build();
 
 $report = (new FaviconGenerator())->generate($options);
+
+foreach ($report->files as $file => $status) {
+    echo "$file: $status\n";
+}
 ```
 
-The maskable icon is the input scaled to the safe zone on the background
-color. Call `maskableInputFile('assets/logo-maskable.svg')` to render a
-dedicated file instead; it requires `generateManifest(true)`.
+```text
+icon.svg: created
+favicon.ico: created
+favicon-48x48.png: created
+apple-touch-icon.png: created
+favicon.html: created
+```
 
-The returned `GenerationReport` exposes:
+The builder takes the logo and the output folder, and one method per option;
+[Set options](configuration.md) lists them. `build()` returns the options,
+and throws `InvalidArgumentException` when they conflict.
 
-| Property | Contents |
-| --- | --- |
-| `outputDir` | Filesystem output directory |
-| `publicPath` | URL prefix used by generated markup |
-| `files` | Map of filenames to `created` or `skipped` status |
-| `htmlSnippet` | Tags to add to the document head |
-| `manifestFile` | Manifest filename, or `null` when disabled |
+## The report
+
+`generate()` writes the files and returns a `GenerationReport`:
+
+- `files` (array): each file name with its status, `created` or `skipped`.
+- `htmlSnippet` (string): the tags for the `<head>` of your pages.
+- `manifestFile` (string or `null`): `manifest.webmanifest`, or `null`
+  without the manifest.
+- `outputDir`, `publicPath` (string): the folder and the URL prefix used.
 
 ```php
-foreach ($report->files as $file => $status) {
-    printf("%s: %s\n", $file, $status);
-}
+// Continued from the previous snippet.
 
 echo $report->htmlSnippet;
 ```
 
-`FaviconGenerator` accepts custom rasterizers, generators, a Symfony
-Filesystem instance, and a PSR logger through its constructor. Leave them
-unset to use the default pipeline described in [Rasterizers](rasterizers.md).
+```html
+<link rel="icon" href="/favicons/favicon.ico" sizes="32x32">
+<link rel="icon" href="/favicons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicons/favicon-48x48.png" type="image/png" sizes="48x48">
+<link rel="apple-touch-icon" href="/favicons/apple-touch-icon.png">
+<meta name="theme-color" content="#0b0b0b">
+```
+
+The snippet comes back even when `favicon.html` already existed: print it in
+a template, or read the file.
+
+## Generator setup
+
+The constructor of `FaviconGenerator` takes optional collaborators:
+
+- `rasterizers` (list of `RasterizerInterface`, `[]`): the rasterizers to try;
+  empty uses the [default ones](rasterizers.md).
+- `logger` (`LoggerInterface`, `NullLogger`): receives each rasterizer
+  failure before the next one is tried.
+- `filesystem` (`Filesystem`): the Symfony Filesystem that writes the files.

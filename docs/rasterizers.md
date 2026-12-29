@@ -1,46 +1,70 @@
-# Rasterizers
+# Choose the tool that draws the bitmaps
 
-ALTO Favicon selects rasterizer adapters according to the source extension and
-tries each available adapter until one succeeds.
+A rasterizer converts the logo into bitmaps at the sizes the generator
+needs. For each file, the generator tries the available tools in order
+until one succeeds.
 
-## SVG pipeline
+| Logo | Rasterizers, in order |
+| --- | --- |
+| SVG | `rsvg-convert`, Inkscape, ImageMagick command, Imagick extension |
+| PNG | Imagick extension, GD extension |
 
-`SvgRasterizer` tries these adapters in order:
+The ImageMagick command is `magick`, or `convert` on older versions.
 
-1. `rsvg-convert`.
-2. Inkscape.
-3. ImageMagick CLI through `magick` or `convert`.
-4. The Imagick PHP extension.
+## Failures
 
-The original SVG is copied to `icon.svg`, while the selected adapter produces
-the PNG sizes used by the remaining output files.
+If a tool fails, the generator logs the error and tries the next tool.
+If all attempts fail, `generate()` throws `RasterizerUnavailableException`.
 
-## PNG pipeline
+An ImageMagick policy can block SVG input even when ImageMagick is
+installed. [Pass a logger to the generator](php.md#generator-setup) to
+see which tool failed and why.
 
-`PngRasterizer` tries the Imagick PHP extension first and GD second. PNG input
-also produces 16 by 16 and 32 by 32 PNG fallbacks because there is no vector
-icon to publish.
+## Check the machine
 
-## Failure behavior
+Check the environment that runs the generator. A web server may use a
+different PHP binary, set of extensions or `PATH` from your terminal.
 
-An adapter failure is logged and the next adapter is tried. Generation raises
-`RasterizerUnavailableException` only when no compatible adapter completes the
-requested conversion.
-
-Applications can inject their own `RasterizerInterface` implementations into
-`FaviconGenerator`:
-
-```php
-$generator = new FaviconGenerator(rasterizers: [$customRasterizer]);
+```bash
+command -v rsvg-convert inkscape magick convert
+php -m | grep -E '^(gd|imagick)$'
 ```
 
-The custom rasterizer must declare whether it supports the input file and write
-the requested square PNG to the supplied destination.
+## Your own rasterizer
 
-## Check adapter availability
+A rasterizer implements `RasterizerInterface`: `supports()` tells whether it
+reads a file, and `rasterizeToPng()` writes a square PNG of the given size. Pass
+yours to the generator, in place of the default ones. This one scales PNG
+logos with GD:
 
-Check executables from the same environment that runs PHP; a web worker can
-have a different `PATH` from a terminal. For PNG input, verify `imagick` or
-`gd` appears in that runtime's `php -m` output. A present adapter can still
-reject an input through its installed delegates or security policy. Inspect
-the injected PSR logger's adapter errors before changing the source or adapter.
+```php
+use Alto\Favicon\Generator\FaviconGenerator;
+use Alto\Favicon\Options\FaviconOptionsBuilder;
+use Alto\Favicon\Rasterizer\RasterizerInterface;
+
+$gdScaler = new class implements RasterizerInterface {
+    public function supports(string $inputFile): bool
+    {
+        return str_ends_with($inputFile, '.png');
+    }
+
+    public function rasterizeToPng(string $inputFile, int $size, string $targetPngFile): void
+    {
+        $scaled = imagescale(imagecreatefrompng($inputFile), $size, $size);
+        imagesavealpha($scaled, true);
+        imagepng($scaled, $targetPngFile);
+    }
+};
+
+$options = (new FaviconOptionsBuilder('logo.png', 'public'))->build();
+$report = (new FaviconGenerator(rasterizers: [$gdScaler]))->generate($options);
+
+echo implode(', ', array_keys($report->files)), "\n";
+```
+
+```text
+favicon.ico, favicon-32x32.png, favicon-16x16.png, apple-touch-icon.png, favicon.html
+```
+
+The generator calls `rasterizeToPng()` once per size, and builds the ICO file
+from the 32 x 32 bitmap itself.
