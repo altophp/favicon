@@ -11,7 +11,7 @@ until one succeeds.
 
 The ImageMagick command is `magick`, or `convert` on older versions.
 
-## Failures
+## Rasterizer fallback
 
 If a tool fails, the generator logs the error and tries the next tool.
 If all attempts fail, `generate()` throws `RasterizerUnavailableException`.

@@ -32,18 +32,17 @@ The second command prints the usage of the generator. To check the
 rasterizer, generate a set from your logo, as in
 [Getting started](getting-started.md).
 
-## Troubleshooting
+## Check your setup
 
-### No rasterizer supports the input file
+### Choose a rasterizer
 
-The machine that runs PHP lacks every tool for that format. Install
-`rsvg-convert` (the `librsvg2-bin` package on Debian and Ubuntu, `librsvg`
-on Homebrew) for SVG, or enable GD for PNG, then run
-`php -m | grep -E 'gd|imagick'` with the same PHP binary. A web server can
-use another PHP and another `PATH` than your terminal. See
+For SVG, install `rsvg-convert` (`librsvg2-bin` on Debian and Ubuntu,
+`librsvg` on Homebrew). For PNG, enable GD. Check the extensions with
+`php -m | grep -E 'gd|imagick'`. Your web server may use a different PHP
+binary or `PATH` from your terminal. See
 [Choose a rasterizer](rasterizers.md).
 
-### The maskable icon requires ext-gd or ext-imagick
+### Maskable icon requirements
 
 The default maskable icon needs GD or Imagick to center the logo on a solid
 background. Enable one of these extensions or supply a ready-made icon.
