@@ -24,7 +24,7 @@ HTML snippet (also written to favicon.html):
     <meta name="theme-color" content="#0b0b0b">
 ```
 
-![Generated Apple touch icon from the example source](assets/example/generated/apple-touch-icon.png)
+![Generated Apple touch icon with a white spade on blue](assets/example/generated/apple-touch-icon.png)
 
 The default set covers browser tabs and the iOS home screen. A Web App
 Manifest with Android icons, and a 48 x 48 icon for search results, are

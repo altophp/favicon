@@ -31,7 +31,7 @@ is the URL your web server serves that folder at; the tags use it.
 
 | Logo | Apple touch icon, 180 x 180 |
 | --- | --- |
-| ![A white letter A on a dark teal square](assets/example/source.svg) | ![The generated Apple touch icon](assets/example/generated/apple-touch-icon.png) |
+| ![A white spade on a blue square](assets/example/source.svg) | ![The generated Apple touch icon](assets/example/generated/apple-touch-icon.png) |
 
 ## Link the icons
 
