@@ -43,4 +43,3 @@ options.
 - [Choose a rasterizer](rasterizers.md): which tool draws the bitmaps, and in what
   order.
 - [Generated files](files.md): every file the generator can write.
-- [Errors](errors.md): the exceptions and what raises them.

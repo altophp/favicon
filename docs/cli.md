@@ -58,10 +58,10 @@ example, running the same command twice prints this line on the second run.
 Pass `--force` when you change the logo or options and want to replace the
 existing files.
 
-## Failures
+## Exit status
 
-On a problem, the command prints the reason and the usage line, and exits
-with status 1:
+The command exits with status 1 and prints the reason and usage
+when a file is missing, a format needs another rasterizer or an option
+has an invalid value. For example,
 `--theme-color red` prints `Color "red" is invalid. It must be a valid
-6-character hex code (e.g. #0b0b0b).` A missing file, and a format no
-rasterizer reads, stop it the same way; see [Errors](errors.md).
+6-character hex code (e.g. #0b0b0b).`

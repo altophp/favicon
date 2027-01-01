@@ -68,3 +68,32 @@ The constructor of `FaviconGenerator` takes optional collaborators:
 - `logger` (`LoggerInterface`, `NullLogger`): receives each rasterizer
   failure before the next one is tried.
 - `filesystem` (`Filesystem`): the Symfony Filesystem that writes the files.
+
+## Check input files
+
+Catch `FaviconException` around generation. With no file at `brand/logo.svg`,
+the generator reports the path to check.
+
+```php
+use Alto\Favicon\Exception\FaviconException;
+use Alto\Favicon\Generator\FaviconGenerator;
+use Alto\Favicon\Options\FaviconOptionsBuilder;
+
+$options = (new FaviconOptionsBuilder('brand/logo.svg', 'public'))->build();
+
+try {
+    (new FaviconGenerator())->generate($options);
+} catch (FaviconException $exception) {
+    echo $exception::class, ': ', $exception->getMessage(), "\n";
+}
+```
+
+```text
+Alto\Favicon\Exception\MissingInputFileException: Input file not found: brand/logo.svg
+```
+
+`MissingInputFileException` also covers the maskable icon. For
+`RasterizerUnavailableException`, [check the installed rasterizers](rasterizers.md).
+The builder checks options before generation and throws `InvalidArgumentException`
+for an invalid color or a maskable icon without a manifest. See
+[Existing files](configuration.md#existing-files) to replace a previous run.

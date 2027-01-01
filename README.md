@@ -63,7 +63,6 @@ results.
 - [Set options](docs/configuration.md)
 - [Choose a rasterizer](docs/rasterizers.md)
 - [Generated files](docs/files.md)
-- [Errors](docs/errors.md)
 
 ## Contributing
 
